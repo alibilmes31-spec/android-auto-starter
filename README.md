@@ -1,5 +1,6 @@
 # Android Auto Starter APK
 
+- Sürüm: v1.1.0 (versionCode 2)
 - Dosya: android-auto-starter-debug.apk (6.9 MB)
-- SHA-256: 6ea1473d4072f13b834847a309980f623ee97ae1aff87c088cf259e29161d0fb
-- İmza: Android Debug
+- SHA-256: 4126e4d6abeef6e41f9f50e91fc0d5f1a55d93f9f9ece6126cba77c3d927274d
+- İmza: Android Debug (v1.0.0 üzerine doğrudan kurulabilir)
