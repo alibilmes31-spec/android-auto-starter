@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AndroidAutoStarter" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.AndroidAutoStarter" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorSecondary">@color/brand_accent</item>
+        <item name="android:windowBackground">@color/ui_bg</item>
+        <item name="android:statusBarColor">@color/ui_bg</item>
+        <item name="android:navigationBarColor">@color/ui_bg</item>
     </style>
 </resources>

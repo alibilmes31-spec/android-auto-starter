@@ -5,52 +5,9 @@
     android:layout_height="match_parent"
     android:background="@color/car_surface_bg">
 
-    <!-- Interactive target view positioned via pan/fling/scale events -->
-    <LinearLayout
-        android:id="@+id/car_content_card"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:background="@color/car_card_bg"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="28dp">
-
-        <TextView
-            android:id="@+id/car_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/car_surface_title"
-            android:textColor="@color/car_text_primary"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/car_status"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:text="@string/car_surface_hint"
-            android:textColor="@color/car_text_secondary"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/car_coords"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="offset=(0, 0)  scale=1.00x"
-            android:textColor="@color/brand_accent"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/car_reset_btn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/car_action_center" />
-    </LinearLayout>
+    <com.example.androidautostarter.car.CarDashboardView
+        android:id="@+id/car_dashboard_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
 </FrameLayout>
