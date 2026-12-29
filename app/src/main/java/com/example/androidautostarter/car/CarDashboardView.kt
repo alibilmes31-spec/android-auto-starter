@@ -3,9 +3,7 @@ package com.example.androidautostarter.car
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.DashPathEffect
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.os.SystemClock
@@ -14,15 +12,14 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import com.example.androidautostarter.data.Focus3Repository
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
- * Shared automotive surface rendered inside BOTH the phone live preview
- * and the real Android Auto Presentation (VirtualDisplay).
+ * Shared Ford Focus 3 automotive info surface rendered inside BOTH the phone
+ * live preview and the Android Auto Presentation (VirtualDisplay).
  */
 class CarDashboardView @JvmOverloads constructor(
     context: Context,
@@ -31,20 +28,18 @@ class CarDashboardView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     var interactiveTouchEnabled: Boolean = false
-    var onTelemetryChanged: ((String) -> Unit)? = null
 
     private var offsetX = 0f
     private var offsetY = 0f
     private var zoomScale = 1f
     private var isNightMode = true
     private var panModeActive = false
-    private var statusMessage = "Dokunma, kaydırma ve yakınlaştırma aktif"
+    private var slideIndex = 0
     private val visibleInsets = Rect()
 
     private var rippleX = 0f
     private var rippleY = 0f
     private var rippleStartMs = 0L
-
     private var flingVelocityX = 0f
     private var flingVelocityY = 0f
     private var lastFrameMs = 0L
@@ -52,27 +47,10 @@ class CarDashboardView @JvmOverloads constructor(
     private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 1.5f }
-    private val roadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-    }
-    private val routePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-        pathEffect = DashPathEffect(floatArrayOf(18f, 12f), 0f)
-    }
-    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 3f
-    }
-    private val markerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val hudPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val routePath = Path()
-    private val markerPath = Path()
-    private val hudRect = RectF()
+    private val cardRect = RectF()
 
     private val clockTick = object : Runnable {
         override fun run() {
@@ -154,9 +132,19 @@ class CarDashboardView @JvmOverloads constructor(
         return handled || true
     }
 
+    fun nextSlide() {
+        slideIndex = (slideIndex + 1) % Focus3Repository.carSlides.size
+        invalidate()
+    }
+
+    fun previousSlide() {
+        val total = Focus3Repository.carSlides.size
+        slideIndex = (slideIndex - 1 + total) % total
+        invalidate()
+    }
+
     fun setNightMode(night: Boolean) {
         isNightMode = night
-        statusMessage = if (night) "Gece teması aktif" else "Gündüz teması aktif"
         invalidate()
     }
 
@@ -164,11 +152,6 @@ class CarDashboardView @JvmOverloads constructor(
 
     fun setPanMode(enabled: Boolean) {
         panModeActive = enabled
-        statusMessage = if (enabled) {
-            "Pan modu açık: sürükleyin / yakınlaştırın"
-        } else {
-            "Dokunma, kaydırma ve yakınlaştırma aktif"
-        }
         invalidate()
     }
 
@@ -181,35 +164,31 @@ class CarDashboardView @JvmOverloads constructor(
         rippleX = x
         rippleY = y
         rippleStartMs = SystemClock.uptimeMillis()
-        statusMessage = String.format(Locale.US, "Dokunma: (%.0f, %.0f)", x, y)
-        emitTelemetry()
+        // Tapping left half goes to previous slide, right half goes to next slide.
+        if (width > 0) {
+            if (x < width / 2f) previousSlide() else nextSlide()
+        }
         invalidate()
     }
 
     fun handleScroll(distanceX: Float, distanceY: Float) {
         flingVelocityX = 0f
         flingVelocityY = 0f
-        offsetX = (offsetX - distanceX).coerceIn(-1200f, 1200f)
-        offsetY = (offsetY - distanceY).coerceIn(-1200f, 1200f)
-        statusMessage = String.format(Locale.US, "Kaydırma: dx=%.0f dy=%.0f", distanceX, distanceY)
-        emitTelemetry()
+        offsetX = (offsetX - distanceX).coerceIn(-600f, 600f)
+        offsetY = (offsetY - distanceY).coerceIn(-350f, 350f)
         invalidate()
     }
 
     fun handleFling(velocityX: Float, velocityY: Float) {
-        flingVelocityX = velocityX.coerceIn(-2400f, 2400f)
-        flingVelocityY = velocityY.coerceIn(-2400f, 2400f)
+        flingVelocityX = velocityX.coerceIn(-2200f, 2200f)
+        flingVelocityY = velocityY.coerceIn(-2200f, 2200f)
         lastFrameMs = SystemClock.uptimeMillis()
-        statusMessage = String.format(Locale.US, "Fling: vx=%.0f vy=%.0f", velocityX, velocityY)
-        emitTelemetry()
         invalidate()
     }
 
     fun handleScale(focusX: Float, focusY: Float, scaleFactor: Float) {
         if (!scaleFactor.isFinite() || scaleFactor <= 0f) return
-        zoomScale = (zoomScale * scaleFactor).coerceIn(0.55f, 2.6f)
-        statusMessage = String.format(Locale.US, "Yakınlaştırma: %.2fx (%.0f, %.0f)", zoomScale, focusX, focusY)
-        emitTelemetry()
+        zoomScale = (zoomScale * scaleFactor).coerceIn(0.7f, 1.8f)
         invalidate()
     }
 
@@ -219,21 +198,7 @@ class CarDashboardView @JvmOverloads constructor(
         zoomScale = 1f
         flingVelocityX = 0f
         flingVelocityY = 0f
-        statusMessage = "Görünüm sıfırlandı"
-        emitTelemetry()
         invalidate()
-    }
-
-    private fun emitTelemetry() {
-        onTelemetryChanged?.invoke(
-            String.format(
-                Locale.US,
-                "offset=(%.0f, %.0f)  zoom=%.2fx",
-                offsetX,
-                offsetY,
-                zoomScale
-            )
-        )
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -245,155 +210,122 @@ class CarDashboardView @JvmOverloads constructor(
         val now = SystemClock.uptimeMillis()
         var needsNextFrame = false
 
-        // Smooth fling deceleration
         if (lastFrameMs > 0L && (kotlin.math.abs(flingVelocityX) > 20f || kotlin.math.abs(flingVelocityY) > 20f)) {
             val dt = ((now - lastFrameMs).coerceIn(1L, 48L)) / 1000f
-            offsetX = (offsetX + flingVelocityX * dt * 0.25f).coerceIn(-1200f, 1200f)
-            offsetY = (offsetY + flingVelocityY * dt * 0.25f).coerceIn(-1200f, 1200f)
-            flingVelocityX *= 0.90f
-            flingVelocityY *= 0.90f
+            offsetX = (offsetX + flingVelocityX * dt * 0.2f).coerceIn(-600f, 600f)
+            offsetY = (offsetY + flingVelocityY * dt * 0.2f).coerceIn(-350f, 350f)
+            flingVelocityX *= 0.88f
+            flingVelocityY *= 0.88f
             needsNextFrame = true
         }
         lastFrameMs = now
 
-        // Theme colors
-        val bgColor = if (isNightMode) Color.parseColor("#0B1120") else Color.parseColor("#E8EFF7")
-        val gridColor = if (isNightMode) Color.parseColor("#17223B") else Color.parseColor("#CBD5E1")
-        val roadColor = if (isNightMode) Color.parseColor("#24344D") else Color.parseColor("#FFFFFF")
-        val accentColor = if (isNightMode) Color.parseColor("#38BDF8") else Color.parseColor("#0284C7")
-        val routeColor = if (isNightMode) Color.parseColor("#10B981") else Color.parseColor("#059669")
-        val hudBg = if (isNightMode) Color.parseColor("#CC131C31") else Color.parseColor("#E6FFFFFF")
-        val textPrimary = if (isNightMode) Color.parseColor("#F8FAFC") else Color.parseColor("#0F172A")
-        val textSecondary = if (isNightMode) Color.parseColor("#94A3B8") else Color.parseColor("#475569")
+        val bgColor = if (isNightMode) Color.parseColor("#08101F") else Color.parseColor("#E6EEF8")
+        val gridColor = if (isNightMode) Color.parseColor("#13203A") else Color.parseColor("#CBD5E1")
+        val cardColor = if (isNightMode) Color.parseColor("#E6111B30") else Color.parseColor("#F2FFFFFF")
+        val borderColor = if (isNightMode) Color.parseColor("#2A4472") else Color.parseColor("#93C5FD")
+        val fordBlue = if (isNightMode) Color.parseColor("#38BDF8") else Color.parseColor("#003478")
+        val primaryText = if (isNightMode) Color.parseColor("#F8FAFC") else Color.parseColor("#0F172A")
+        val secondaryText = if (isNightMode) Color.parseColor("#CBD5E1") else Color.parseColor("#334155")
+        val mutedText = if (isNightMode) Color.parseColor("#94A3B8") else Color.parseColor("#64748B")
 
         bgPaint.color = bgColor
         canvas.drawRect(0f, 0f, w, h, bgPaint)
 
-        val centerX = (visibleInsets.left + (w - visibleInsets.right)) / 2f
-        val centerY = (visibleInsets.top + (h - visibleInsets.bottom)) / 2f
+        // Subtle automotive blueprint grid
+        gridPaint.color = gridColor
+        val step = 48f
+        var gx = 0f
+        while (gx < w) {
+            canvas.drawLine(gx, 0f, gx, h, gridPaint)
+            gx += step
+        }
+        var gy = 0f
+        while (gy < h) {
+            canvas.drawLine(0f, gy, w, gy, gridPaint)
+            gy += step
+        }
 
-        // Transformed map/grid canvas
+        val safeLeft = visibleInsets.left.toFloat()
+        val safeTop = visibleInsets.top.toFloat()
+        val safeW = (w - visibleInsets.left - visibleInsets.right).coerceAtLeast(240f)
+        val safeH = (h - visibleInsets.top - visibleInsets.bottom).coerceAtLeast(160f)
+        val s = (safeW / 760f).coerceIn(0.60f, 1.35f)
+
+        val (slideTitle, lines) = Focus3Repository.carSlides[slideIndex]
+
         canvas.save()
-        canvas.translate(centerX + offsetX, centerY + offsetY)
+        canvas.translate(safeLeft + safeW / 2f + offsetX, safeTop + safeH / 2f + offsetY)
         canvas.scale(zoomScale, zoomScale)
 
-        // Grid lines
-        gridPaint.color = gridColor
-        val gridStep = 64f
-        val extent = 960f
-        var p = -extent
-        while (p <= extent) {
-            canvas.drawLine(p, -extent, p, extent, gridPaint)
-            canvas.drawLine(-extent, p, extent, p, gridPaint)
-            p += gridStep
+        val cw = (safeW * 0.90f).coerceAtMost(760f * s)
+        val ch = (safeH * 0.84f).coerceAtMost(310f * s)
+        cardRect.set(-cw / 2f, -ch / 2f, cw / 2f, ch / 2f)
+
+        cardPaint.color = cardColor
+        canvas.drawRoundRect(cardRect, 22f * s, 22f * s, cardPaint)
+        strokePaint.color = borderColor
+        strokePaint.strokeWidth = 2.5f * s
+        canvas.drawRoundRect(cardRect, 22f * s, 22f * s, strokePaint)
+
+        // Top Ford Focus accent bar
+        val accentBar = RectF(-cw / 2f + 24f * s, -ch / 2f + 22f * s, -cw / 2f + 120f * s, -ch / 2f + 27f * s)
+        cardPaint.color = fordBlue
+        canvas.drawRoundRect(accentBar, 4f * s, 4f * s, cardPaint)
+
+        // Slide counter + clock
+        textPaint.textAlign = Paint.Align.RIGHT
+        textPaint.color = mutedText
+        textPaint.textSize = 16f * s
+        val clockStr = timeFormat.format(Date())
+        val counterStr = "${slideIndex + 1}/${Focus3Repository.carSlides.size}  •  $clockStr" +
+            if (panModeActive) "  •  PAN" else ""
+        canvas.drawText(counterStr, cw / 2f - 24f * s, -ch / 2f + 36f * s, textPaint)
+
+        // Title
+        textPaint.textAlign = Paint.Align.LEFT
+        textPaint.color = fordBlue
+        textPaint.textSize = 27f * s
+        textPaint.isFakeBoldText = true
+        canvas.drawText(slideTitle, -cw / 2f + 24f * s, -ch / 2f + 72f * s, textPaint)
+        textPaint.isFakeBoldText = false
+
+        // Divider
+        gridPaint.color = borderColor
+        canvas.drawLine(-cw / 2f + 24f * s, -ch / 2f + 88f * s, cw / 2f - 24f * s, -ch / 2f + 88f * s, gridPaint)
+
+        // Detail rows
+        textPaint.textSize = 20f * s
+        var rowY = -ch / 2f + 126f * s
+        val rowGap = ((ch - 140f * s) / lines.size.coerceAtLeast(1)).coerceIn(32f * s, 50f * s)
+        lines.forEachIndexed { idx, line ->
+            textPaint.color = if (idx == 0) primaryText else secondaryText
+            canvas.drawText("•  $line", -cw / 2f + 26f * s, rowY, textPaint)
+            rowY += rowGap
         }
 
-        // Stylized roads
-        roadPaint.color = roadColor
-        roadPaint.strokeWidth = 24f
-        canvas.drawLine(-extent, 0f, extent, 0f, roadPaint)
-        canvas.drawLine(0f, -extent, 0f, extent, roadPaint)
-        roadPaint.strokeWidth = 14f
-        canvas.drawLine(-640f, -320f, 640f, 320f, roadPaint)
-        canvas.drawLine(-640f, 260f, 640f, -260f, roadPaint)
-
-        // Radar rings
-        ringPaint.color = Color.argb(if (isNightMode) 90 else 110, 56, 189, 248)
-        ringPaint.strokeWidth = 2.5f
-        canvas.drawCircle(0f, 0f, 110f, ringPaint)
-        canvas.drawCircle(0f, 0f, 220f, ringPaint)
-
-        // Sample route path
-        routePath.reset()
-        routePath.moveTo(0f, 260f)
-        routePath.lineTo(0f, 0f)
-        routePath.quadTo(0f, -110f, 150f, -160f)
-        routePath.lineTo(320f, -240f)
-        routePaint.color = routeColor
-        routePaint.strokeWidth = 8f
-        canvas.drawPath(routePath, routePaint)
-
-        // Destination beacon
-        markerPaint.color = routeColor
-        canvas.drawCircle(320f, -240f, 14f, markerPaint)
-        markerPaint.color = Color.WHITE
-        canvas.drawCircle(320f, -240f, 6f, markerPaint)
-
-        // Compass ticks
-        textPaint.color = textSecondary
-        textPaint.textSize = 20f
-        textPaint.textAlign = Paint.Align.CENTER
-        val labels = listOf("K" to -90.0, "D" to 0.0, "G" to 90.0, "B" to 180.0)
-        labels.forEach { (dir, angleDeg) ->
-            val rad = Math.toRadians(angleDeg)
-            val tx = (cos(rad) * 244f).toFloat()
-            val ty = (sin(rad) * 244f).toFloat() + 7f
-            canvas.drawText(dir, tx, ty, textPaint)
+        // Slide dots at bottom
+        val totalDots = Focus3Repository.carSlides.size
+        val dotGap = 18f * s
+        val startDotX = -((totalDots - 1) * dotGap) / 2f
+        val dotY = ch / 2f - 20f * s
+        for (i in 0 until totalDots) {
+            cardPaint.color = if (i == slideIndex) fordBlue else gridColor
+            val r = if (i == slideIndex) 6f * s else 4f * s
+            canvas.drawCircle(startDotX + i * dotGap, dotY, r, cardPaint)
         }
-
-        // Vehicle direction marker
-        markerPaint.color = Color.argb(60, 56, 189, 248)
-        canvas.drawCircle(0f, 0f, 38f, markerPaint)
-        markerPath.reset()
-        markerPath.moveTo(0f, -26f)
-        markerPath.lineTo(20f, 20f)
-        markerPath.lineTo(0f, 10f)
-        markerPath.lineTo(-20f, 20f)
-        markerPath.close()
-        markerPaint.color = accentColor
-        canvas.drawPath(markerPath, markerPaint)
 
         canvas.restore()
 
-        // Tap ripple feedback
+        // Tap ripple
         val rippleElapsed = now - rippleStartMs
-        if (rippleStartMs > 0L && rippleElapsed in 0L..550L) {
-            val t = rippleElapsed / 550f
-            ringPaint.strokeWidth = 4f * (1f - t) + 1f
-            ringPaint.color = Color.argb(((1f - t) * 220f).toInt(), 56, 189, 248)
-            canvas.drawCircle(rippleX, rippleY, 16f + t * 84f, ringPaint)
+        if (rippleStartMs > 0L && rippleElapsed in 0L..450L) {
+            val t = rippleElapsed / 450f
+            strokePaint.strokeWidth = 3.5f * (1f - t) + 1f
+            strokePaint.color = Color.argb(((1f - t) * 200f).toInt(), 56, 189, 248)
+            canvas.drawCircle(rippleX, rippleY, 14f + t * 64f, strokePaint)
             needsNextFrame = true
         }
-
-        // Compact top-left HUD bar
-        val scaleFactor = (w / 720f).coerceIn(0.72f, 1.35f)
-        val pad = 16f * scaleFactor
-        val hudLeft = visibleInsets.left + pad
-        val hudTop = visibleInsets.top + pad
-        val hudW = (285f * scaleFactor).coerceAtMost(w - visibleInsets.left - visibleInsets.right - pad * 2f)
-        val hudH = 82f * scaleFactor
-
-        hudRect.set(hudLeft, hudTop, hudLeft + hudW, hudTop + hudH)
-        hudPaint.color = hudBg
-        canvas.drawRoundRect(hudRect, 16f * scaleFactor, 16f * scaleFactor, hudPaint)
-
-        textPaint.textAlign = Paint.Align.LEFT
-        textPaint.color = accentColor
-        textPaint.textSize = 22f * scaleFactor
-        canvas.drawText(
-            timeFormat.format(Date()) + if (panModeActive) "  •  PAN" else "",
-            hudLeft + 16f * scaleFactor,
-            hudTop + 31f * scaleFactor,
-            textPaint
-        )
-
-        textPaint.color = textPrimary
-        textPaint.textSize = 14f * scaleFactor
-        canvas.drawText(
-            String.format(Locale.US, "Zoom %.2fx  |  Konum (%.0f, %.0f)", zoomScale, offsetX, offsetY),
-            hudLeft + 16f * scaleFactor,
-            hudTop + 56f * scaleFactor,
-            textPaint
-        )
-
-        textPaint.color = textSecondary
-        textPaint.textSize = 12f * scaleFactor
-        canvas.drawText(
-            statusMessage,
-            hudLeft + 16f * scaleFactor,
-            hudTop + 74f * scaleFactor,
-            textPaint
-        )
 
         if (needsNextFrame) {
             postInvalidateOnAnimation()

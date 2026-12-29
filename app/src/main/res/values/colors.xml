@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_primary">#2563EB</color>
-    <color name="brand_primary_dark">#1D4ED8</color>
+    <color name="brand_primary">#1D6FD6</color>
+    <color name="brand_primary_dark">#003478</color>
     <color name="brand_accent">#38BDF8</color>
 
-    <color name="ui_bg">#0B1120</color>
-    <color name="ui_card">#131C31</color>
-    <color name="ui_card_border">#24324B</color>
+    <color name="ui_bg">#08101F</color>
+    <color name="ui_card">#111B30</color>
+    <color name="ui_card_border">#223352</color>
     <color name="ui_text_primary">#F8FAFC</color>
     <color name="ui_text_secondary">#94A3B8</color>
 
     <color name="status_ok">#10B981</color>
     <color name="status_ok_bg">#123C33</color>
     <color name="status_warn">#F59E0B</color>
-    <color name="status_warn_bg">#3D2E10</color>
+    <color name="status_warn_bg">#38290C</color>
 
-    <color name="car_surface_bg">#0B1120</color>
-    <color name="car_card_bg">#131C31</color>
+    <color name="car_surface_bg">#08101F</color>
+    <color name="car_card_bg">#111B30</color>
     <color name="car_text_primary">#F8FAFC</color>
     <color name="car_text_secondary">#94A3B8</color>
 </resources>

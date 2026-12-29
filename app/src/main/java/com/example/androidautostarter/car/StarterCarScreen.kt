@@ -16,28 +16,36 @@ class StarterCarScreen(
     private val surfaceController: CarSurfaceController
 ) : Screen(carContext) {
 
-    private var isPanning = false
-
     override fun onGetTemplate(): Template {
         val centerIcon = CarIcon.Builder(
             IconCompat.createWithResource(carContext, R.drawable.ic_nav_center)
         ).build()
 
-        val onCenterClick = {
-            surfaceController.resetView()
-            CarToast.makeText(
-                carContext,
-                R.string.car_center_toast,
-                CarToast.LENGTH_SHORT
-            ).show()
-        }
-
         val actionStrip = ActionStrip.Builder()
+            .addAction(
+                Action.Builder()
+                    .setTitle(carContext.getString(R.string.car_action_prev))
+                    .setOnClickListener { surfaceController.previousSlide() }
+                    .build()
+            )
+            .addAction(
+                Action.Builder()
+                    .setTitle(carContext.getString(R.string.car_action_next))
+                    .setOnClickListener { surfaceController.nextSlide() }
+                    .build()
+            )
             .addAction(
                 Action.Builder()
                     .setIcon(centerIcon)
                     .setTitle(carContext.getString(R.string.car_action_center))
-                    .setOnClickListener(onCenterClick)
+                    .setOnClickListener {
+                        surfaceController.resetView()
+                        CarToast.makeText(
+                            carContext,
+                            R.string.car_center_toast,
+                            CarToast.LENGTH_SHORT
+                        ).show()
+                    }
                     .build()
             )
             .build()
@@ -45,13 +53,12 @@ class StarterCarScreen(
         // mapActionStrip only permits icon-only actions (and Action.PAN).
         val mapActionStripBuilder = ActionStrip.Builder()
         if (carContext.carAppApiLevel >= 2) {
-            // Action.PAN enables scroll / fling / scale callbacks from the head unit.
             mapActionStripBuilder.addAction(Action.PAN)
         }
         mapActionStripBuilder.addAction(
             Action.Builder()
                 .setIcon(centerIcon)
-                .setOnClickListener(onCenterClick)
+                .setOnClickListener { surfaceController.resetView() }
                 .build()
         )
 
@@ -59,7 +66,6 @@ class StarterCarScreen(
             .setActionStrip(actionStrip)
             .setMapActionStrip(mapActionStripBuilder.build())
             .setPanModeListener { enabled ->
-                isPanning = enabled
                 surfaceController.setPanMode(enabled)
                 if (enabled) {
                     CarToast.makeText(

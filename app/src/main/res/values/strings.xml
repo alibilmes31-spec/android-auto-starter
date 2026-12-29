@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Auto Starter</string>
-    <string name="phone_title">Android Auto Kontrol Merkezi</string>
-    <string name="phone_subtitle">Araç ekranı önizlemesi ve bağlantı tanılama paneli</string>
+    <string name="app_name">Focus 3 Rehberi</string>
+    <string name="phone_title">Ford Focus 3 Rehberi</string>
+    <string name="phone_subtitle">Mk3 &amp; Mk3.5 (2011–2018) • Teknik bilgi, motor, jant/ampul ve kronik rehberi</string>
+    <string name="search_hint">Ara: PowerShift, 1.5 TDCi, H7, 5x108, SYNC…</string>
     <string name="btn_open_aa">Android Auto Ayarlarını Aç</string>
+    <string name="btn_prev_slide">◀ Önceki</string>
+    <string name="btn_next_slide">Sonraki ▶</string>
     <string name="btn_toggle_theme">Gece / Gündüz</string>
-    <string name="btn_reset_view">Görünümü Sıfırla</string>
-    <string name="preview_section_title">Canlı Araç Ekranı Önizlemesi</string>
-    <string name="preview_section_hint">Sürükleyin, iki parmakla yakınlaştırın veya dokunun — araç ekranındaki aynı arayüzü test eder.</string>
-    <string name="diag_section_title">Android Auto Uyumluluk Kontrolü</string>
+    <string name="btn_reset_view">Ortala</string>
+    <string name="preview_section_title">Araç Ekranı Canlı Önizleme (Android Auto)</string>
+    <string name="preview_section_hint">Aynı Focus 3 bilgi ekranı araca bağlandığınızda Android Auto üzerinde açılır. Önceki / Sonraki ile kart değiştirin.</string>
+    <string name="diag_section_title">Android Auto Bağlantı Kontrolü</string>
     <string name="guide_title">Araçta Görünmüyorsa</string>
-    <string name="guide_body">1. Android Auto → Ayarlar → Sürüm üzerine art arda dokunup Geliştirici Ayarlarını açın.\n2. Sağ üst menüden Geliştirici Ayarları → Bilinmeyen kaynaklar kutucuğunu işaretleyin.\n3. Kablo veya kablosuz Android Auto ile araca yeniden bağlanın.</string>
-    <string name="car_surface_title">Auto Starter</string>
-    <string name="car_surface_hint">Dokunma, kaydırma, fling ve yakınlaştırma aktif</string>
+    <string name="guide_body">1. Android Auto → Ayarlar → Sürüm üzerine art arda dokunup Geliştirici Ayarlarını açın.\n2. Sağ üst menüden Geliştirici Ayarları → Bilinmeyen kaynaklar kutucuğunu işaretleyin.\n3. Araca yeniden bağlanın (SYNC 3 doğrudan destekler; SYNC 1/2 araçlarda yerel Android Auto yoktur).</string>
+    <string name="car_action_prev">Önceki</string>
+    <string name="car_action_next">Sonraki</string>
     <string name="car_action_center">Ortala</string>
     <string name="car_pan_toast">Kaydırma (pan) modu açık</string>
     <string name="car_center_toast">Görünüm sıfırlandı</string>

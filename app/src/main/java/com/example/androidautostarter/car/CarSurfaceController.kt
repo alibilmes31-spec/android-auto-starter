@@ -125,6 +125,18 @@ class CarSurfaceController(
         }
     }
 
+    fun nextSlide() {
+        mainHandler.post {
+            presentation?.nextSlide()
+        }
+    }
+
+    fun previousSlide() {
+        mainHandler.post {
+            presentation?.previousSlide()
+        }
+    }
+
     private fun releaseSurface() {
         presentation?.dismiss()
         presentation = null

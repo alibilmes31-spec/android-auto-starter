@@ -60,6 +60,14 @@ class CarPresentation(
         dashboardView?.resetView()
     }
 
+    fun nextSlide() {
+        dashboardView?.nextSlide()
+    }
+
+    fun previousSlide() {
+        dashboardView?.previousSlide()
+    }
+
     fun onCarConfigChanged(newConfiguration: Configuration) {
         val isNight = (newConfiguration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
