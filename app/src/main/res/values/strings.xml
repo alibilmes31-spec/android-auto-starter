@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Auto Starter</string>
+    <string name="phone_title">Android Auto Starter</string>
+    <string name="phone_subtitle">Araca bağlandığınızda veya DHU çalıştırdığınızda uygulama Android Auto ekranında NavigationTemplate + Presentation olarak açılır.</string>
+    <string name="car_surface_title">Android Auto Arayüzü Hazır</string>
+    <string name="car_surface_hint">Dokunma, kaydırma, fling ve yakınlaştırma olayları Presentation penceresine iletiliyor.</string>
+    <string name="car_action_center">Ortala</string>
+    <string name="car_action_pan">Kaydır</string>
+    <string name="car_pan_toast">Kaydırma (pan) modu açık</string>
+    <string name="car_center_toast">Görünüm sıfırlandı</string>
+</resources>
